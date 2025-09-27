@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">Космический Калькулятор</h1>
+        <p class="lead">Профессиональные расчеты для космических миссий</p>
+        
+        <div class="row mt-5">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="bi bi-speedometer2 display-1 text-primary"></i>
+                        <h3 class="card-title">Расчет орбитальной скорости</h3>
+                        <p class="card-text">Рассчитайте первую космическую скорость для различных небесных тел</p>
+                        <a href="{% url 'calculator:orbit_calculation' %}" class="btn btn-primary">Перейти к расчету</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="bi bi-box-seam display-1 text-success"></i>
+                        <h3 class="card-title">Расчет полезной нагрузки</h3>
+                        <p class="card-text">Определите максимальную полезную нагрузку на ГСО с учетом широты космодрома</p>
+                        <a href="{% url 'calculator:payload_calculation' %}" class="btn btn-success">Перейти к расчету</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not user.is_authenticated %}
+        <div class="alert alert-warning mt-4">
+            <i class="bi bi-info-circle"></i> Для сохранения истории расчетов необходимо <a href="{% url 'admin:login' %}" class="alert-link">войти в систему</a>.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

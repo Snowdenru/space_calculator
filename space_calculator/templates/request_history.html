@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">История моих заявок</h2>
+        
+        <!-- Фильтры -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Тип заявки</label>
+                        <select name="type" class="form-select">
+                            <option value="">Все типы</option>
+                            <option value="orbit" {% if filters.type == 'orbit' %}selected{% endif %}>Расчет орбиты</option>
+                            <option value="payload" {% if filters.type == 'payload' %}selected{% endif %}>Расчет ПН</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Статус</label>
+                        <select name="status" class="form-select">
+                            <option value="">Все статусы</option>
+                            <option value="new" {% if filters.status == 'new' %}selected{% endif %}>Новая</option>
+                            <option value="processing" {% if filters.status == 'processing' %}selected{% endif %}>В обработке</option>
+                            <option value="completed" {% if filters.status == 'completed' %}selected{% endif %}>Завершена</option>
+                            <option value="error" {% if filters.status == 'error' %}selected{% endif %}>Ошибка</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">Применить</button>
+                            <a href="{% url 'calculator:request_history' %}" class="btn btn-secondary">Сбросить</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Таблица заявок -->
+        {% if requests %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Тип</th>
+                                <th>Объект/РН</th>
+                                <th>Параметры</th>
+                                <th>Результат</th>
+                                <th>Статус</th>
+                                <th>Дата</th>
+                                <th>Комментарий</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                            <tr>
+                                <td>
+                                    {% if request.celestial_body %}
+                                        <span class="badge bg-primary">Орбита</span>
+                                    {% else %}
+                                        <span class="badge bg-success">ПН</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if request.celestial_body %}
+                                        {{ request.celestial_body }}
+                                    {% else %}
+                                        {{ request.launch_vehicle }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if request.celestial_body %}
+                                        Высота: {{ request.orbit_height|floatformat:0 }} м
+                                    {% else %}
+                                        Широта: {{ request.latitude }}°
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if request.calculated_speed is not None %}
+                                        {{ request.calculated_speed|floatformat:2 }} м/с
+                                    {% elif request.calculated_payload is not None %}
+                                        {{ request.calculated_payload|floatformat:2 }} кг
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if request.status == 'completed' %}bg-success
+                                        {% elif request.status == 'error' %}bg-danger
+                                        {% elif request.status == 'processing' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ request.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ request.created_at|date:"d.m.Y H:i" }}</td>
+                                <td>{{ request.comment|default:"-"|truncatewords:5 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> У вас пока нет заявок.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

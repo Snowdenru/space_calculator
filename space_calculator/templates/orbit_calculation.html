@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h2 class="mb-4">Расчет орбитальной скорости</h2>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Параметры расчета</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.celestial_body.id_for_label }}" class="form-label">
+                            {{ form.celestial_body.label }}
+                        </label>
+                        {{ form.celestial_body }}
+                        {% if form.celestial_body.errors %}
+                            <div class="text-danger">{{ form.celestial_body.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.orbit_height.id_for_label }}" class="form-label">
+                            {{ form.orbit_height.label }}
+                        </label>
+                        {{ form.orbit_height }}
+                        {% if form.orbit_height.errors %}
+                            <div class="text-danger">{{ form.orbit_height.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.comment.id_for_label }}" class="form-label">
+                            {{ form.comment.label }}
+                        </label>
+                        {{ form.comment }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-calculator"></i> Рассчитать
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        {% if celestial_bodies %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title">Справочная информация</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Небесное тело</th>
+                                <th>Тип</th>
+                                <th>Масса (кг)</th>
+                                <th>Радиус (м)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for body in celestial_bodies %}
+                            <tr>
+                                <td>{{ body.name }}</td>
+                                <td>{{ body.get_body_type_display }}</td>
+                                <td>{{ body.mass|floatformat:0 }}</td>
+                                <td>{{ body.radius|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
